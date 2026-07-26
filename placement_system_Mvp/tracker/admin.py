@@ -1,5 +1,8 @@
 from django.contrib import admin
+from django.urls import path
+
 from .models import Company, Student, Placement, Internship
+from . import views_admin
 
 
 @admin.register(Company)
@@ -34,3 +37,21 @@ class InternshipAdmin(admin.ModelAdmin):
 
 # autocomplete_fields above needs each referenced model's admin to define search_fields,
 # which Student and Company already do.
+
+
+# --- Wire in the custom "Import from Excel" pages under /admin/ ---
+# Extending admin.site.get_urls() this way is a standard, minimal-footprint
+# pattern for adding non-model views into Django Admin without a custom
+# AdminSite subclass.
+_original_get_urls = admin.site.get_urls
+
+
+def _get_urls():
+    custom_urls = [
+        path('import-excel/', views_admin.import_excel_view, name='tracker_import_excel'),
+        path('import-excel/confirm/', views_admin.import_excel_confirm_view, name='tracker_import_excel_confirm'),
+    ]
+    return custom_urls + _original_get_urls()
+
+
+admin.site.get_urls = _get_urls
