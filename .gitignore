@@ -1,6 +1,6 @@
 # Database
 db.sqlite3
-
+db.sqlite3.backup
 # Virtual Environment
 venv/
 env/
