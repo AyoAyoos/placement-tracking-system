@@ -1,0 +1,53 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Import from T&P Excel</h1>
+
+{% if structure_error %}
+  <div style="background:#fdecea; border:1px solid #e57373; padding:12px; margin-bottom:16px;">
+    <strong>Could not read this file:</strong> {{ structure_error }}
+  </div>
+{% endif %}
+
+{% if not preview %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Upload and Preview">
+  </form>
+{% else %}
+  <h2>Preview</h2>
+  <p>
+    Students: {{ preview.roll_call_rows|length }} &nbsp;|&nbsp;
+    Placements: {{ preview.placement_rows|length }} &nbsp;|&nbsp;
+    Internships: {{ preview.internship_rows|length }} &nbsp;|&nbsp;
+    Errors: {{ preview.errors|length }}
+  </p>
+
+  {% if preview.has_errors %}
+    <div style="background:#fdecea; border:1px solid #e57373; padding:12px; margin-bottom:16px;">
+      <strong>Please fix these before importing:</strong>
+      <ul>
+        {% for err in preview.errors %}
+          <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <p>Fix the file and upload it again below.</p>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <input type="submit" value="Upload and Preview">
+    </form>
+  {% else %}
+    <div style="background:#e8f5e9; border:1px solid #81c784; padding:12px; margin-bottom:16px;">
+      No errors found. Ready to import {{ preview.total_valid_rows }} row(s).
+    </div>
+    <form method="post" action="{% url 'admin:tracker_import_excel_confirm' %}">
+      {% csrf_token %}
+      <input type="submit" value="Confirm Import">
+    </form>
+    <p><a href="{% url 'admin:tracker_import_excel' %}">Cancel and upload a different file</a></p>
+  {% endif %}
+{% endif %}
+{% endblock %}
